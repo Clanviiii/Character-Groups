@@ -92,54 +92,41 @@
         menu.id = NATIVE_MENU_ID;
         menu.className = 'cg-native-menu';
 
-        const toggle = document.createElement('button');
-        toggle.type = 'button';
-        toggle.className = 'menu_button interactable cg-native-menu-toggle';
-        toggle.title = '打开角色操作与分组菜单';
+        // Use the same native right-menu icon element as the character-list controls.
+        const toggle = document.createElement('div');
+        toggle.className = 'right_menu_button fa-solid fa-layer-group interactable cg-native-menu-toggle';
+        toggle.title = '展开/收起角色操作与分组菜单';
         toggle.setAttribute('aria-label', toggle.title);
         toggle.setAttribute('aria-expanded', 'false');
-        toggle.innerHTML = '<i class="fa-solid fa-layer-group"></i>';
+        toggle.setAttribute('tabindex', '0');
+        toggle.setAttribute('role', 'button');
 
         const content = document.createElement('div');
         content.id = 'cg-native-menu-popup';
         content.className = 'cg-native-content';
         content.hidden = true;
 
-        const placePopup = () => {
-            const rect = toggle.getBoundingClientRect();
-            content.style.top = Math.min(rect.bottom + 6, window.innerHeight - 100) + 'px';
-            content.style.right = Math.max(8, window.innerWidth - rect.right) + 'px';
-        };
-        const closePopup = () => {
-            content.hidden = true;
-            toggle.setAttribute('aria-expanded', 'false');
-            toggle.classList.remove('cg-active');
-        };
         const switchPanel = event => {
             event?.preventDefault();
             event?.stopPropagation();
             content.hidden = !content.hidden;
-            if (!content.hidden) placePopup();
             toggle.setAttribute('aria-expanded', String(!content.hidden));
             toggle.classList.toggle('cg-active', !content.hidden);
         };
         toggle.addEventListener('click', switchPanel);
-        content.addEventListener('click', event => event.stopPropagation());
-        document.addEventListener('click', event => {
-            if (!content.hidden && !menu.contains(event.target) && !content.contains(event.target)) closePopup();
+        toggle.addEventListener('keydown', event => {
+            if (event.key === 'Enter' || event.key === ' ') switchPanel(event);
         });
-        window.addEventListener('resize', () => {
-            if (!content.hidden) placePopup();
-        });
-        window.addEventListener('scroll', () => {
-            if (!content.hidden) placePopup();
-        }, true);
 
+        // Keep the collapsible area inside the character-management panel.
+        // This prevents clicks in the menu from being treated as outside clicks
+        // by the right drawer and avoids a floating overlay.
         if (pagination) content.append(pagination);
         if (fixedTop) content.append(fixedTop);
+        panel.insertBefore(content, panel.firstChild);
+
         menu.append(toggle);
         anchor.append(menu);
-        document.body.append(content);
         return menu;
     }
 
@@ -232,7 +219,7 @@
             const response = await fetch(REMOTE_MANIFEST, { cache: 'no-store' });
             if (!response.ok) throw new Error('GitHub HTTP ' + response.status);
             const remote = await response.json();
-            const current = '0.3.7';
+            const current = '0.3.8';
             const parse = value => String(value || '0').split('.').map(Number);
             const a = parse(remote.version), b = parse(current);
             let newer = false;
@@ -539,7 +526,7 @@
             createExtensionSettings();
             onCharacterPageLoaded();
         });
-        console.info('[Character Groups] 0.3.7 loaded. Character card data is not modified.');
+        console.info('[Character Groups] 0.3.8 loaded. Character card data is not modified.');
     }
 
     if (document.readyState === 'loading') {
