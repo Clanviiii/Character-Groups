@@ -561,3 +561,68 @@
     flex: 0 0 auto;
     width: 100%;
 }
+
+
+/* 0.3.8: inline collapsible controls inside the character-management page.
+   The trigger intentionally uses SillyTavern's native .right_menu_button sizing. */
+#CharListButtonAndHotSwaps #cg-native-menu {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: auto;
+    height: auto;
+    min-width: 0;
+    margin: 0 4px 0 auto;
+    padding: 0;
+    position: static;
+    z-index: auto;
+}
+#CharListButtonAndHotSwaps #cg-native-menu > .cg-native-menu-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: auto;
+    min-width: 0;
+    height: auto;
+    min-height: 0;
+    margin: 0;
+    padding-right: 15px;
+    border-radius: 0;
+    font-size: inherit;
+    line-height: normal;
+    color: inherit;
+    background: transparent;
+    cursor: pointer;
+}
+#cg-native-menu-popup.cg-native-content {
+    display: block;
+    position: static;
+    width: 100%;
+    max-width: none;
+    max-height: none;
+    overflow: visible;
+    margin: 0;
+    padding: 6px 5px 8px;
+    border: 0;
+    border-bottom: 1px solid var(--SmartThemeBorderColor);
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+}
+#cg-native-menu-popup.cg-native-content[hidden] {
+    display: none !important;
+}
+#cg-native-menu-popup #charListFixedTop {
+    position: static !important;
+    display: block;
+    width: 100%;
+    padding: 5px;
+}
+#cg-native-menu-popup #rm_print_characters_pagination {
+    display: flex;
+    margin: 0 0 7px;
+    padding: 0 0 6px;
+    border: 0;
+    border-bottom: 1px solid var(--SmartThemeBorderColor);
+}
