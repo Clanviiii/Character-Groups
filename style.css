@@ -294,3 +294,159 @@
         min-width: 28px;
     }
 }
+
+
+/* 0.3.4: compact menu anchored to the right of the former HotSwap area. */
+#CharListButtonAndHotSwaps {
+    position: relative;
+    align-items: center;
+    min-width: 0;
+}
+#HotSwapWrapper.cg-hot-swaps-disabled {
+    display: none !important;
+}
+#cg-native-menu {
+    position: relative;
+    display: inline-flex;
+    flex: 0 0 auto;
+    width: auto;
+    margin: 0 4px 0 auto;
+    z-index: 30;
+}
+#cg-native-menu > .cg-native-menu-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    min-width: 34px;
+    height: 34px;
+    min-height: 34px;
+    padding: 0;
+    color: var(--SmartThemeBodyColor);
+}
+#cg-native-menu > .cg-native-content {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    width: min( min(92vw, 440px), 440px );
+    max-width: 92vw;
+    max-height: min(72vh, 620px);
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    padding: 8px;
+    border: 1px solid var(--SmartThemeBorderColor);
+    border-radius: 9px;
+    background: var(--SmartThemeBlurTintColor);
+    box-shadow: 0 5px 18px rgba(0,0,0,.22);
+}
+#cg-native-menu > .cg-native-content[hidden] {
+    display: none !important;
+}
+#cg-native-menu #charListFixedTop {
+    position: static !important;
+    display: block;
+    width: 100%;
+}
+#cg-native-menu #rm_print_characters_pagination {
+    display: flex;
+    margin: 8px 0 0;
+    padding: 7px 0 0;
+    border-top: 1px solid var(--SmartThemeBorderColor);
+}
+#cg-native-menu #rm_button_bar {
+    flex-wrap: wrap;
+}
+#cg-native-menu #cg-extension-toolbar {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+/* Keep icon controls visually native and theme-aware. */
+#cg-extension-toolbar .cg-icon-button,
+.cg-group-header .menu_button,
+.cg-group-header .cg-toggle {
+    color: var(--SmartThemeBodyColor);
+    background: transparent;
+    border: 0;
+}
+#cg-extension-toolbar .cg-icon-button:hover,
+.cg-group-header .menu_button:hover {
+    color: var(--SmartThemeEmColor);
+    background: var(--SmartThemeQuoteColor);
+}
+.cg-group-header .cg-mini-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 27px;
+    min-width: 27px;
+    height: 27px;
+    min-height: 27px;
+    margin: 0;
+    padding: 0;
+    border-radius: 5px;
+}
+.cg-group-header .cg-mini-button:disabled {
+    opacity: .28;
+    cursor: default;
+}
+.cg-group-header .cg-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    min-width: 26px;
+    height: 26px;
+    min-height: 26px;
+    margin: 0;
+    padding: 0;
+}
+.cg-group-header .cg-toggle i,
+.cg-group-header .cg-mini-button i {
+    pointer-events: none;
+}
+
+/* Mobile touch scrolling: do not trap vertical gestures on the card list. */
+#rm_characters_block,
+#rm_print_characters_block,
+#rm_print_characters_block .cg-group,
+#rm_print_characters_block .cg-group-content {
+    touch-action: pan-y;
+    overscroll-behavior-y: auto;
+}
+#rm_print_characters_block {
+    overflow: visible !important;
+    min-height: 0;
+    -webkit-overflow-scrolling: touch;
+}
+#rm_print_characters_block .cg-group-content {
+    overflow: visible;
+}
+@media (max-width: 600px) {
+    #cg-native-menu > .cg-native-content {
+        position: fixed;
+        top: auto;
+        right: 8px;
+        left: 8px;
+        width: auto;
+        max-width: none;
+        max-height: 70dvh;
+        z-index: 9999;
+    }
+    #cg-extension-toolbar.cg-icon-toolbar {
+        flex: 0 0 auto;
+    }
+    .cg-group-header {
+        min-height: 38px;
+        gap: 3px;
+        padding-inline: 5px;
+    }
+    .cg-group-header .cg-mini-button {
+        width: 25px;
+        min-width: 25px;
+    }
+}
