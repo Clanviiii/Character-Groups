@@ -708,3 +708,74 @@
         padding: 7px 4px 9px;
     }
 }
+
+
+/* 0.3.13: place the two entry points at opposite ends and normalize their hit areas. */
+#CharListButtonAndHotSwaps {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-width: 0;
+}
+#CharListButtonAndHotSwaps > .cg-native-trigger-row {
+    display: flex !important;
+    flex: 1 1 auto;
+    flex-direction: row !important;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    gap: 0;
+}
+#CharListButtonAndHotSwaps .cg-native-trigger-row > #rm_button_characters {
+    order: 1;
+}
+#CharListButtonAndHotSwaps .cg-native-trigger-row > #cg-native-menu {
+    order: 2;
+    display: flex;
+    flex: 0 0 2.65rem;
+    align-items: center;
+    justify-content: center;
+    width: 2.65rem;
+    min-width: 2.65rem;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+#CharListButtonAndHotSwaps .cg-native-trigger-row > #rm_button_characters,
+#CharListButtonAndHotSwaps .cg-native-trigger-row > #cg-native-menu > .cg-native-menu-toggle {
+    display: flex !important;
+    flex: 0 0 2.65rem;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 2.65rem !important;
+    min-width: 2.65rem !important;
+    max-width: 2.65rem;
+    height: 2.65rem !important;
+    min-height: 2.65rem !important;
+    max-height: 2.65rem;
+    margin: 0 !important;
+    padding: 0 !important;
+    border-radius: 6px;
+    font-size: 1.1rem !important;
+    line-height: 1 !important;
+    text-align: center;
+}
+#CharListButtonAndHotSwaps .cg-native-trigger-row > #rm_button_panel_pin_div {
+    order: 0;
+    flex: 0 0 auto;
+}
+@media (max-width: 600px) {
+    #CharListButtonAndHotSwaps .cg-native-trigger-row > #rm_button_characters,
+    #CharListButtonAndHotSwaps .cg-native-trigger-row > #cg-native-menu > .cg-native-menu-toggle {
+        flex-basis: 2.5rem;
+        width: 2.5rem !important;
+        min-width: 2.5rem !important;
+        max-width: 2.5rem;
+        height: 2.5rem !important;
+        min-height: 2.5rem !important;
+        max-height: 2.5rem;
+    }
+}
