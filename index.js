@@ -95,6 +95,7 @@
         // Place the trigger beside the native pin control, sharing its exact parent layout.
         const pin = document.getElementById('rm_button_panel_pin_div');
         const triggerParent = pin?.parentElement || anchor;
+        triggerParent.classList.add('cg-native-trigger-row');
         const toggle = document.createElement('div');
         toggle.className = 'fa-solid fa-layer-group right_menu_button interactable cg-native-menu-toggle';
         toggle.title = '展开/收起角色操作与分组菜单';
@@ -144,6 +145,7 @@
         }
         nativePositions = [];
         document.querySelector('#HotSwapWrapper')?.classList.remove('cg-hot-swaps-disabled');
+        document.querySelector('#CharListButtonAndHotSwaps .cg-native-trigger-row')?.classList.remove('cg-native-trigger-row');
         menu?.remove();
         document.querySelector('#cg-native-menu-popup')?.remove();
         document.querySelector('#cg-native-menu .cg-native-content')?.remove();
@@ -224,7 +226,7 @@
             const response = await fetch(REMOTE_MANIFEST, { cache: 'no-store' });
             if (!response.ok) throw new Error('GitHub HTTP ' + response.status);
             const remote = await response.json();
-            const current = '0.3.11';
+            const current = '0.3.12';
             const parse = value => String(value || '0').split('.').map(Number);
             const a = parse(remote.version), b = parse(current);
             let newer = false;
@@ -547,7 +549,7 @@
             createExtensionSettings();
             onCharacterPageLoaded();
         });
-        console.info('[Character Groups] 0.3.11 loaded. Character card data is not modified.');
+        console.info('[Character Groups] 0.3.12 loaded. Character card data is not modified.');
     }
 
     if (document.readyState === 'loading') {
