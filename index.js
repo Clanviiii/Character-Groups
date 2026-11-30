@@ -92,9 +92,11 @@
         menu.id = NATIVE_MENU_ID;
         menu.className = 'cg-native-menu';
 
-        // Use the same native right-menu icon element as the character-list controls.
+        // Place the trigger beside the native pin control, sharing its exact parent layout.
+        const pin = document.getElementById('rm_button_panel_pin_div');
+        const triggerParent = pin?.parentElement || anchor;
         const toggle = document.createElement('div');
-        toggle.className = 'right_menu_button fa-solid fa-layer-group interactable cg-native-menu-toggle';
+        toggle.className = 'fa-solid fa-layer-group right_menu_button interactable cg-native-menu-toggle';
         toggle.title = '展开/收起角色操作与分组菜单';
         toggle.setAttribute('aria-label', toggle.title);
         toggle.setAttribute('aria-expanded', 'false');
@@ -125,8 +127,11 @@
         if (fixedTop) content.append(fixedTop);
         panel.insertBefore(content, panel.firstChild);
 
+        // The wrapper uses display:contents, so the icon itself participates in
+        // the same flex layout as the native lock/unlock control.
         menu.append(toggle);
-        anchor.append(menu);
+        if (pin?.parentElement === triggerParent) pin.insertAdjacentElement('afterend', menu);
+        else triggerParent.append(menu);
         return menu;
     }
 
@@ -526,7 +531,7 @@
             createExtensionSettings();
             onCharacterPageLoaded();
         });
-        console.info('[Character Groups] 0.3.8 loaded. Character card data is not modified.');
+        console.info('[Character Groups] 0.3.9 loaded. Character card data is not modified.');
     }
 
     if (document.readyState === 'loading') {
