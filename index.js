@@ -13,7 +13,7 @@
     let settings;
     let rendering = false;
 
-    const defaults = () => ({ groups: [], assignments: {}, moveMode: false });
+    const defaults = () => ({ groups: [], assignments: {}, moveMode: false, pluginEnabled: true });
 
     function loadSettings() {
         const all = context.extensionSettings;
@@ -25,6 +25,7 @@
         if (!Array.isArray(value.groups)) value.groups = [];
         if (!value.assignments || typeof value.assignments !== 'object') value.assignments = {};
         if (typeof value.moveMode !== 'boolean') value.moveMode = false;
+        if (typeof value.pluginEnabled !== 'boolean') value.pluginEnabled = true;
         return value;
     }
 
@@ -104,17 +105,12 @@
     }
 
 
-    async function togglePluginEnabled() {
-        try {
-            const manager = await import('/scripts/extensions.js');
-            const name = manager.extensionNames.find(item => item.endsWith(EXTENSION_FOLDER)) || 'third-party/' + EXTENSION_FOLDER;
-            const disabled = context.extensionSettings?.disabledExtensions || [];
-            if (disabled.includes(name)) await manager.enableExtension(name, true);
-            else await manager.disableExtension(name, true);
-        } catch (error) {
-            console.error('[Character Groups] Toggle failed:', error);
-            window.alert('无法调用酒馆扩展管理接口，请检查酒馆版本。');
-        }
+    function togglePluginEnabled() {
+        settings.pluginEnabled = !settings.pluginEnabled;
+        save();
+        const toggle = document.getElementById('cg-plugin-toggle');
+        if (toggle) toggle.textContent = settings.pluginEnabled ? '分组功能：开' : '分组功能：关';
+        render();
     }
 
     async function checkForUpdates() {
@@ -185,8 +181,10 @@
         const manageMenu = document.createElement('div');
         manageMenu.className = 'cg-manage-menu';
         manageMenu.hidden = true;
+        const pluginToggle = button(settings.pluginEnabled ? '分组功能：开' : '分组功能：关', 'cg-button', '关闭或恢复角色分组显示', togglePluginEnabled);
+        pluginToggle.id = 'cg-plugin-toggle';
         manageMenu.append(
-            button('启用 / 停用插件', 'cg-button', '切换插件状态，页面将刷新', togglePluginEnabled),
+            pluginToggle,
             button('检查更新', 'cg-button', '检查 GitHub 是否有新版本', checkForUpdates)
         );
         const toolbarTop = document.createElement('div');
@@ -342,6 +340,11 @@
             const otherItems = Array.from(list.children).filter(child =>
                 !child.classList.contains('character_select') && !child.classList.contains('cg-group')
             );
+
+            if (!settings.pluginEnabled) {
+                list.replaceChildren(...cards, ...otherItems);
+                return;
+            }
 
             const buckets = new Map(settings.groups.map(group => [group.id, []]));
             buckets.set(UNGROUPED_ID, []);
