@@ -102,7 +102,7 @@
 
         const content = document.createElement('div');
         content.id = 'cg-native-menu-popup';
-        content.className = 'inline-drawer-content cg-native-content';
+        content.className = 'cg-native-content';
         content.hidden = true;
 
         const placePopup = () => {
@@ -232,7 +232,7 @@
             const response = await fetch(REMOTE_MANIFEST, { cache: 'no-store' });
             if (!response.ok) throw new Error('GitHub HTTP ' + response.status);
             const remote = await response.json();
-            const current = '0.3.6';
+            const current = '0.3.7';
             const parse = value => String(value || '0').split('.').map(Number);
             const a = parse(remote.version), b = parse(current);
             let newer = false;
@@ -539,7 +539,7 @@
             createExtensionSettings();
             onCharacterPageLoaded();
         });
-        console.info('[Character Groups] 0.3.6 loaded. Character card data is not modified.');
+        console.info('[Character Groups] 0.3.7 loaded. Character card data is not modified.');
     }
 
     if (document.readyState === 'loading') {
