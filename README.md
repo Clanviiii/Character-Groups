@@ -1,4 +1,4 @@
-# [qianyiii]角色分组 0.3.6
+# [qianyiii]角色分组 0.3.7
 
 目标环境：SillyTavern 1.13.5。
 
