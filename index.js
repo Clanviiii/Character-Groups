@@ -90,7 +90,7 @@
 
         menu = document.createElement('div');
         menu.id = NATIVE_MENU_ID;
-        menu.className = 'inline-drawer cg-native-menu';
+        menu.className = 'cg-native-menu';
 
         const toggle = document.createElement('button');
         toggle.type = 'button';
@@ -104,17 +104,41 @@
         content.className = 'inline-drawer-content cg-native-content';
         content.hidden = true;
 
-        const switchPanel = () => {
+        const placePopup = () => {
+            const rect = toggle.getBoundingClientRect();
+            content.style.top = Math.min(rect.bottom + 6, window.innerHeight - 100) + 'px';
+            content.style.right = Math.max(8, window.innerWidth - rect.right) + 'px';
+        };
+        const closePopup = () => {
+            content.hidden = true;
+            toggle.setAttribute('aria-expanded', 'false');
+            toggle.classList.remove('cg-active');
+        };
+        const switchPanel = event => {
+            event?.preventDefault();
+            event?.stopPropagation();
             content.hidden = !content.hidden;
+            if (!content.hidden) placePopup();
             toggle.setAttribute('aria-expanded', String(!content.hidden));
             toggle.classList.toggle('cg-active', !content.hidden);
         };
         toggle.addEventListener('click', switchPanel);
+        content.addEventListener('click', event => event.stopPropagation());
+        document.addEventListener('click', event => {
+            if (!content.hidden && !menu.contains(event.target) && !content.contains(event.target)) closePopup();
+        });
+        window.addEventListener('resize', () => {
+            if (!content.hidden) placePopup();
+        });
+        window.addEventListener('scroll', () => {
+            if (!content.hidden) placePopup();
+        }, true);
 
         if (fixedTop) content.append(fixedTop);
         if (pagination) content.append(pagination);
-        menu.append(toggle, content);
+        menu.append(toggle);
         anchor.append(menu);
+        document.body.append(content);
         return menu;
     }
 
@@ -205,7 +229,7 @@
             const response = await fetch(REMOTE_MANIFEST, { cache: 'no-store' });
             if (!response.ok) throw new Error('GitHub HTTP ' + response.status);
             const remote = await response.json();
-            const current = '0.3.4';
+            const current = '0.3.5';
             const parse = value => String(value || '0').split('.').map(Number);
             const a = parse(remote.version), b = parse(current);
             let newer = false;
@@ -432,10 +456,7 @@
         if (!list || !context) return;
 
         // Supports both freshly printed native cards and cards already inside our groups.
-        const cards = [
-            ...Array.from(list.querySelectorAll(':scope > .character_select')),
-            ...Array.from(list.querySelectorAll(':scope > .cg-group > .cg-group-content > .character_select'))
-        ];
+        const cards = Array.from(list.querySelectorAll('.character_select')).filter(card => card.closest('#' + LIST_ID) === list);
         if (!cards.length) return;
 
         rendering = true;
@@ -515,7 +536,7 @@
             createExtensionSettings();
             onCharacterPageLoaded();
         });
-        console.info('[Character Groups] 0.3.4 loaded. Character card data is not modified.');
+        console.info('[Character Groups] 0.3.5 loaded. Character card data is not modified.');
     }
 
     if (document.readyState === 'loading') {
