@@ -15,7 +15,7 @@
     let rendering = false;
     let nativePositions = [];
 
-    const defaults = () => ({ groups: [], assignments: {}, moveMode: false, pluginEnabled: true });
+    const defaults = () => ({ groups: [], assignments: {}, moveMode: false, ungroupedCollapsed: false, pluginEnabled: true });
 
     function loadSettings() {
         const all = context.extensionSettings;
@@ -27,6 +27,7 @@
         if (!Array.isArray(value.groups)) value.groups = [];
         if (!value.assignments || typeof value.assignments !== 'object') value.assignments = {};
         if (typeof value.moveMode !== 'boolean') value.moveMode = false;
+        if (typeof value.ungroupedCollapsed !== 'boolean') value.ungroupedCollapsed = false;
         if (typeof value.pluginEnabled !== 'boolean') value.pluginEnabled = true;
         return value;
     }
@@ -74,35 +75,30 @@
         let menu = document.getElementById(NATIVE_MENU_ID);
         if (menu) return menu;
         const panel = document.getElementById('rm_characters_block');
-        if (!panel) return null;
+        const anchor = document.getElementById('CharListButtonAndHotSwaps');
+        if (!panel || !anchor) return null;
 
         const fixedTop = panel.querySelector('#charListFixedTop');
         const pagination = panel.querySelector('#rm_print_characters_pagination');
+        const hotSwap = anchor.querySelector('#HotSwapWrapper');
         if (!fixedTop && !pagination) return null;
 
         nativePositions = [fixedTop, pagination].filter(Boolean).map(node => ({
-            node,
-            parent: node.parentNode,
-            next: node.nextSibling
+            node, parent: node.parentNode, next: node.nextSibling
         }));
+        if (hotSwap) hotSwap.classList.add('cg-hot-swaps-disabled');
 
         menu = document.createElement('div');
         menu.id = NATIVE_MENU_ID;
         menu.className = 'inline-drawer cg-native-menu';
 
-        const toggle = document.createElement('div');
-        toggle.className = 'inline-drawer-toggle interactable';
-        toggle.tabIndex = 0;
-        toggle.setAttribute('role', 'button');
+        const toggle = document.createElement('button');
+        toggle.type = 'button';
+        toggle.className = 'menu_button interactable cg-native-menu-toggle';
+        toggle.title = '打开角色操作与分组菜单';
+        toggle.setAttribute('aria-label', toggle.title);
         toggle.setAttribute('aria-expanded', 'false');
-
-        const title = document.createElement('span');
-        title.className = 'flex-container alignitemscenter';
-        title.innerHTML = '<i class="fa-solid fa-list"></i><span>[qianyiii]角色分组</span>';
-
-        const arrow = document.createElement('i');
-        arrow.className = 'fa-solid fa-chevron-down';
-        toggle.append(title, arrow);
+        toggle.innerHTML = '<i class="fa-solid fa-layer-group"></i>';
 
         const content = document.createElement('div');
         content.className = 'inline-drawer-content cg-native-content';
@@ -111,24 +107,14 @@
         const switchPanel = () => {
             content.hidden = !content.hidden;
             toggle.setAttribute('aria-expanded', String(!content.hidden));
-            arrow.className = content.hidden ? 'fa-solid fa-chevron-down' : 'fa-solid fa-chevron-up';
+            toggle.classList.toggle('cg-active', !content.hidden);
         };
         toggle.addEventListener('click', switchPanel);
-        toggle.addEventListener('keydown', event => {
-            if (event.key === 'Enter' || event.key === ' ') {
-                event.preventDefault();
-                switchPanel();
-            }
-        });
 
-        // Keep the native operation bar in the collapsible header, but place
-        // pagination and bulk actions after the character cards.
-        panel.insertBefore(menu, fixedTop || list);
         if (fixedTop) content.append(fixedTop);
+        if (pagination) content.append(pagination);
         menu.append(toggle, content);
-        if (pagination && list?.parentNode === panel) {
-            panel.insertBefore(pagination, list.nextSibling);
-        }
+        anchor.append(menu);
         return menu;
     }
 
@@ -140,6 +126,7 @@
             else item.parent.append(item.node);
         }
         nativePositions = [];
+        document.querySelector('#HotSwapWrapper')?.classList.remove('cg-hot-swaps-disabled');
         menu?.remove();
         document.getElementById(TOOLBAR_ID)?.remove();
     }
@@ -218,7 +205,7 @@
             const response = await fetch(REMOTE_MANIFEST, { cache: 'no-store' });
             if (!response.ok) throw new Error('GitHub HTTP ' + response.status);
             const remote = await response.json();
-            const current = '0.3.3';
+            const current = '0.3.4';
             const parse = value => String(value || '0').split('.').map(Number);
             const a = parse(remote.version), b = parse(current);
             let newer = false;
@@ -279,7 +266,7 @@
             makeIcon('fa-solid fa-folder-plus', '新建分组', createGroup),
             makeIcon('fa-solid fa-angles-down', '展开全部分组', () => collapseAll(false)),
             makeIcon('fa-solid fa-angles-up', '折叠全部分组', () => collapseAll(true)),
-            makeIcon(settings.moveMode ? 'fa-solid fa-folder-open' : 'fa-regular fa-folder',
+            makeIcon(settings.moveMode ? 'fa-solid fa-folder-open' : 'fa-solid fa-folder',
                 settings.moveMode ? '关闭角色移动模式' : '开启角色移动模式', toggleMoveMode, 'cg-move-toggle')
         );
         const moveToggle = toolbar.querySelector('#cg-move-toggle');
@@ -334,6 +321,16 @@
         render();
     }
 
+    function moveGroup(id, direction) {
+        const index = settings.groups.findIndex(group => group.id === id);
+        const target = index + direction;
+        if (index < 0 || target < 0 || target >= settings.groups.length) return;
+        const [group] = settings.groups.splice(index, 1);
+        settings.groups.splice(target, 0, group);
+        save();
+        render();
+    }
+
     function moveCard(card, groupId) {
         const key = cardKey(card);
         if (groupId === UNGROUPED_ID) delete settings.assignments[key];
@@ -376,12 +373,16 @@
         const header = document.createElement('div');
         header.className = 'cg-group-header';
 
-        const toggle = button(group.collapsed ? '▶' : '▼', 'cg-toggle',
-            group.collapsed ? '展开分组' : '折叠分组', () => {
-                if (!isUngrouped) group.collapsed = !group.collapsed;
-                save();
-                render();
-            });
+        const collapsed = isUngrouped ? settings.ungroupedCollapsed : Boolean(group.collapsed);
+        const toggle = button('', 'cg-toggle menu_button interactable', collapsed ? '展开分组' : '折叠分组', () => {
+            if (isUngrouped) settings.ungroupedCollapsed = !settings.ungroupedCollapsed;
+            else group.collapsed = !group.collapsed;
+            save();
+            render();
+        });
+        const toggleIcon = document.createElement('i');
+        toggleIcon.className = collapsed ? 'fa-solid fa-chevron-right' : 'fa-solid fa-chevron-down';
+        toggle.append(toggleIcon);
 
         const name = document.createElement('span');
         name.className = 'cg-group-name';
@@ -393,18 +394,26 @@
 
         const spacer = document.createElement('span');
         spacer.className = 'cg-spacer';
-
         header.append(toggle, name, count, spacer);
+
         if (!isUngrouped) {
-            header.append(
-                button('改名', 'cg-mini-button', '重命名分组', () => renameGroup(group.id)),
-                button('删除', 'cg-mini-button cg-danger', '删除分组', () => deleteGroup(group.id))
-            );
+            const index = settings.groups.findIndex(item => item.id === group.id);
+            const up = button('', 'cg-mini-button menu_button interactable', '分组上移', () => moveGroup(group.id, -1));
+            up.innerHTML = '<i class="fa-solid fa-arrow-up"></i>';
+            up.disabled = index <= 0;
+            const down = button('', 'cg-mini-button menu_button interactable', '分组下移', () => moveGroup(group.id, 1));
+            down.innerHTML = '<i class="fa-solid fa-arrow-down"></i>';
+            down.disabled = index >= settings.groups.length - 1;
+            const rename = button('', 'cg-mini-button menu_button interactable', '重命名分组', () => renameGroup(group.id));
+            rename.innerHTML = '<i class="fa-solid fa-pen"></i>';
+            const remove = button('', 'cg-mini-button menu_button interactable cg-danger', '删除分组', () => deleteGroup(group.id));
+            remove.innerHTML = '<i class="fa-solid fa-trash"></i>';
+            header.append(up, down, rename, remove);
         }
 
         const content = document.createElement('div');
         content.className = 'cg-group-content';
-        content.hidden = Boolean(group.collapsed);
+        content.hidden = collapsed;
 
         for (const card of cards) {
             card.querySelector('.cg-move-select')?.remove();
@@ -458,7 +467,7 @@
 
             const ungrouped = buckets.get(UNGROUPED_ID) || [];
             if (ungrouped.length) {
-                list.append(makeSection({ id: UNGROUPED_ID, name: '未分组', collapsed: false }, ungrouped, true));
+                list.append(makeSection({ id: UNGROUPED_ID, name: '未分组', collapsed: settings.ungroupedCollapsed }, ungrouped, true));
             }
 
             // Keep native non-character entries (e.g. folder/back-navigation blocks).
@@ -506,7 +515,7 @@
             createExtensionSettings();
             onCharacterPageLoaded();
         });
-        console.info('[Character Groups] 0.3.3 loaded. Character card data is not modified.');
+        console.info('[Character Groups] 0.3.4 loaded. Character card data is not modified.');
     }
 
     if (document.readyState === 'loading') {
