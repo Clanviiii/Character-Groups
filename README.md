@@ -1,29 +1,27 @@
-# Character Groups 0.1.0
+# [qianyiii]角色分组 0.3.0
 
-目标版本：SillyTavern 1.13.5（commit 74c158b）。
+目标环境：SillyTavern 1.13.5。
 
 ## 功能
-- 在原生角色列表上方添加分组工具栏。
-- 创建、重命名、删除分组。
-- 折叠/展开分组，支持全部展开和全部折叠。
-- 使用角色卡下方的下拉框移动角色。
-- 未归类角色自动放入“未分组”。
-- 分组关系和折叠状态保存在 SillyTavern 扩展设置中。
+- 为角色列表提供可折叠分组。
+- 创建、重命名、删除分组，支持全部展开和全部折叠。
+- 通过角色卡上的移动选择器调整分组。
+- 将酒馆原生角色操作栏和分页收纳进顶部折叠操作栏。
+- 保留酒馆原生添加、导入、批量操作、删除、群组连接及文件夹相关操作。
+- 在扩展页面提供独立的启用开关和更新检查入口。
+- 关闭插件后恢复酒馆原生角色列表操作栏，并隐藏分组界面。
+
+## 样式兼容
+界面尽量复用 SillyTavern 的 `inline-drawer`、`inline-drawer-toggle`、`inline-drawer-content`、`flex-container`、`menu_button`、`notes` 等原生类名和主题变量。自定义 CSS 仅用于分组结构及少量布局。
 
 ## 数据安全
-扩展只重新排列已经生成的 `.character_select` DOM 节点，不编辑角色卡 JSON、头像文件或聊天记录。
-主要使用角色头像文件名作为分组识别键。更换头像文件名后，可能需要重新分组。
+分组关系和折叠状态保存在 SillyTavern 扩展设置中。扩展只重新排列现有角色卡 DOM，不编辑角色卡 JSON、头像文件或聊天记录。角色识别优先使用头像文件名；更换头像文件名后可能需要重新分组。
 
 ## 安装
-将解压后的 `Character-Groups` 整个文件夹放入：
-`data/<你的用户名>/extensions/Character-Groups/`
+将 `Character-Groups` 文件夹放入：
+`data/<用户名>/extensions/Character-Groups/`
 
-也可放入全局目录：
+或全局目录：
 `public/scripts/extensions/third-party/Character-Groups/`
 
-确认 `manifest.json`、`index.js`、`style.css` 直接位于 `Character-Groups` 文件夹内，然后刷新酒馆并在扩展管理中启用。
-
-## 已知边界
-- 分页、搜索、筛选、排序重新生成角色列表后，扩展会监听 `CHARACTER_PAGE_LOADED` 并重新应用分组。
-- 非角色原生条目（例如文件夹导航、群组条目）会保留在分组列表之后。
-- 当前版本暂不支持拖拽排序。
+确认 `manifest.json`、`index.js`、`style.css` 直接位于扩展文件夹内。
