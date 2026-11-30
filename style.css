@@ -779,3 +779,9 @@
         max-height: 2.5rem;
     }
 }
+
+
+/* 0.3.14: hide only the selected-character name while the character-management list is active. */
+#rm_PinAndTabs.cg-character-list-view #rm_button_selected_ch {
+    display: none !important;
+}
