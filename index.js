@@ -212,7 +212,7 @@
             const response = await fetch(REMOTE_MANIFEST, { cache: 'no-store' });
             if (!response.ok) throw new Error('GitHub HTTP ' + response.status);
             const remote = await response.json();
-            const current = '0.3.1';
+            const current = '0.3.2';
             const parse = value => String(value || '0').split('.').map(Number);
             const a = parse(remote.version), b = parse(current);
             let newer = false;
@@ -225,7 +225,7 @@
                 return;
             }
             if (!window.confirm('发现新版本 ' + remote.version + '，当前版本 ' + current + '。现在更新吗？')) return;
-            const scriptModule = await import('/scripts/script.js');
+            const scriptModule = await import('/script.js');
             const updateResponse = await fetch('/api/extensions/update', {
                 method: 'POST',
                 headers: scriptModule.getRequestHeaders(),
@@ -491,7 +491,7 @@
             createExtensionSettings();
             onCharacterPageLoaded();
         });
-        console.info('[Character Groups] 0.3.1 loaded. Character card data is not modified.');
+        console.info('[Character Groups] 0.3.2 loaded. Character card data is not modified.');
     }
 
     if (document.readyState === 'loading') {
