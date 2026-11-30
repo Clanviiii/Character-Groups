@@ -3,6 +3,7 @@
 
     const MODULE_KEY = 'character_groups_ui';
     const TOOLBAR_ID = 'cg-extension-toolbar';
+    const SETTINGS_ID = 'cg-extension-settings';
     const LIST_ID = 'rm_print_characters_block';
     const UNGROUPED_ID = '__ungrouped__';
     const NATIVE_MENU_ID = 'cg-native-menu';
@@ -12,6 +13,7 @@
     let context;
     let settings;
     let rendering = false;
+    let nativePositions = [];
 
     const defaults = () => ({ groups: [], assignments: {}, moveMode: false, pluginEnabled: true });
 
@@ -69,48 +71,137 @@
     }
 
     function createNativeMenu(list) {
-        if (document.getElementById(NATIVE_MENU_ID)) return;
+        let menu = document.getElementById(NATIVE_MENU_ID);
+        if (menu) return menu;
         const panel = document.getElementById('rm_characters_block');
-        if (!panel) return;
+        if (!panel) return null;
+
         const fixedTop = panel.querySelector('#charListFixedTop');
         const pagination = panel.querySelector('#rm_print_characters_pagination');
-        if (!fixedTop && !pagination) return;
+        if (!fixedTop && !pagination) return null;
 
-        const menu = document.createElement('div');
+        nativePositions = [fixedTop, pagination].filter(Boolean).map(node => ({
+            node,
+            parent: node.parentNode,
+            next: node.nextSibling
+        }));
+
+        menu = document.createElement('div');
         menu.id = NATIVE_MENU_ID;
-        menu.className = 'cg-native-menu';
+        menu.className = 'inline-drawer cg-native-menu';
+
+        const toggle = document.createElement('div');
+        toggle.className = 'inline-drawer-toggle interactable';
+        toggle.tabIndex = 0;
+        toggle.setAttribute('role', 'button');
+        toggle.setAttribute('aria-expanded', 'false');
+
+        const title = document.createElement('span');
+        title.className = 'flex-container alignitemscenter';
+        title.innerHTML = '<i class="fa-solid fa-list"></i><span>[qianyiii]角色分组</span>';
+
+        const arrow = document.createElement('i');
+        arrow.className = 'fa-solid fa-chevron-down';
+        toggle.append(title, arrow);
 
         const content = document.createElement('div');
-        content.className = 'cg-native-content';
+        content.className = 'inline-drawer-content cg-native-content';
         content.hidden = true;
 
-        const toggle = button('☰ 角色工具', 'cg-native-toggle', '展开或收起角色列表工具', () => {
+        const switchPanel = () => {
             content.hidden = !content.hidden;
             toggle.setAttribute('aria-expanded', String(!content.hidden));
+            arrow.className = content.hidden ? 'fa-solid fa-chevron-down' : 'fa-solid fa-chevron-up';
+        };
+        toggle.addEventListener('click', switchPanel);
+        toggle.addEventListener('keydown', event => {
+            if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                switchPanel();
+            }
         });
-        toggle.setAttribute('aria-expanded', 'false');
 
         if (fixedTop) content.append(fixedTop);
         if (pagination) content.append(pagination);
         menu.append(toggle, content);
-        list.parentElement?.insertBefore(menu, list);
+        panel.insertBefore(menu, fixedTop || pagination || list);
+        return menu;
+    }
+
+    function restoreNativeMenu() {
+        const menu = document.getElementById(NATIVE_MENU_ID);
+        for (const item of nativePositions) {
+            if (!item.node || !item.parent) continue;
+            if (item.next && item.next.parentNode === item.parent) item.parent.insertBefore(item.node, item.next);
+            else item.parent.append(item.node);
+        }
+        nativePositions = [];
+        menu?.remove();
+        document.getElementById(TOOLBAR_ID)?.remove();
     }
 
     function toggleMoveMode() {
         settings.moveMode = !settings.moveMode;
         save();
         const toggle = document.getElementById('cg-move-toggle');
-        if (toggle) toggle.textContent = settings.moveMode ? '移动模式：开' : '移动模式：关';
+        if (toggle) toggle.textContent = settings.moveMode ? '移动文件夹：开' : '移动文件夹：关';
         render();
     }
 
 
-    function togglePluginEnabled() {
-        settings.pluginEnabled = !settings.pluginEnabled;
+    function togglePluginEnabled(enabled) {
+        settings.pluginEnabled = typeof enabled === 'boolean' ? enabled : !settings.pluginEnabled;
         save();
-        const toggle = document.getElementById('cg-plugin-toggle');
-        if (toggle) toggle.textContent = settings.pluginEnabled ? '分组功能：开' : '分组功能：关';
-        render();
+        syncExtensionSettings();
+        if (!settings.pluginEnabled) {
+            restoreNativeMenu();
+            render();
+        } else {
+            onCharacterPageLoaded();
+        }
+    }
+
+    function syncExtensionSettings() {
+        const input = document.querySelector('#cg-plugin-enabled');
+        const state = document.querySelector('#cg-plugin-state');
+        if (input) input.checked = settings.pluginEnabled;
+        if (state) state.textContent = settings.pluginEnabled ? '已启用' : '已停用';
+    }
+
+    function createExtensionSettings() {
+        const host = document.querySelector('#extensions_settings') || document.querySelector('#extensions_settings2');
+        if (!host || document.getElementById(SETTINGS_ID)) return;
+
+        const drawer = document.createElement('div');
+        drawer.id = SETTINGS_ID;
+        drawer.className = 'extension_container inline-drawer';
+        drawer.innerHTML = `
+            <div class="inline-drawer-toggle inline-drawer-header">
+                <b>[qianyiii]角色分组</b>
+                <div class="inline-drawer-icon fa-solid fa-circle-chevron-down"></div>
+            </div>
+            <div class="inline-drawer-content">
+                <div class="flex-container alignitemscenter justifyspacebetween">
+                    <label for="cg-plugin-enabled">启用角色分组</label>
+                    <input id="cg-plugin-enabled" type="checkbox" class="checkbox">
+                </div>
+                <div class="flex-container alignitemscenter justifyspacebetween">
+                    <small id="cg-plugin-state" class="notes">已启用</small>
+                    <button id="cg-check-updates" class="menu_button">检查更新</button>
+                </div>
+                <small class="notes">分组数据保存在酒馆扩展设置中，不修改角色卡文件。</small>
+            </div>`;
+        const header = drawer.querySelector('.inline-drawer-toggle');
+        const body = drawer.querySelector('.inline-drawer-content');
+        header.addEventListener('click', () => {
+            body.hidden = !body.hidden;
+            drawer.querySelector('.inline-drawer-icon').classList.toggle('fa-circle-chevron-down', body.hidden);
+            drawer.querySelector('.inline-drawer-icon').classList.toggle('fa-circle-chevron-up', !body.hidden);
+        });
+        drawer.querySelector('#cg-plugin-enabled').addEventListener('change', event => togglePluginEnabled(event.target.checked));
+        drawer.querySelector('#cg-check-updates').addEventListener('click', checkForUpdates);
+        host.append(drawer);
+        syncExtensionSettings();
     }
 
     async function checkForUpdates() {
@@ -118,7 +209,7 @@
             const response = await fetch(REMOTE_MANIFEST, { cache: 'no-store' });
             if (!response.ok) throw new Error('GitHub HTTP ' + response.status);
             const remote = await response.json();
-            const current = '0.2.0';
+            const current = '0.3.0';
             const parse = value => String(value || '0').split('.').map(Number);
             const a = parse(remote.version), b = parse(current);
             let newer = false;
@@ -148,50 +239,35 @@
     }
 
     function createToolbar(list) {
+        const menu = document.getElementById(NATIVE_MENU_ID);
+        if (!menu) return null;
         let toolbar = document.getElementById(TOOLBAR_ID);
         if (toolbar) return toolbar;
 
         toolbar = document.createElement('div');
         toolbar.id = TOOLBAR_ID;
-        toolbar.className = 'cg-toolbar';
-
-        const label = document.createElement('strong');
-        label.textContent = '角色分组';
-        const manageButton = button('⚙ 管理', 'cg-button cg-manage-button', '插件开关与更新', () => {
-            const menu = toolbar.querySelector('.cg-manage-menu');
-            if (menu) menu.hidden = !menu.hidden;
-        });
-
-        const actions = document.createElement('div');
-        actions.className = 'cg-toolbar-actions';
-        actions.append(
-            button('＋ 新建分组', 'cg-button cg-primary', '创建分组', createGroup),
-            button('全部展开', 'cg-button', '展开全部分组', () => collapseAll(false)),
-            button('全部折叠', 'cg-button', '折叠全部分组', () => collapseAll(true))
-        );
-
-        const moveToggle = button(settings.moveMode ? '移动模式：开' : '移动模式：关',
-            'cg-button cg-move-toggle', '开启后显示每张角色卡的移动分组选项', toggleMoveMode);
-        moveToggle.id = 'cg-move-toggle';
-        actions.append(moveToggle);
+        toolbar.className = 'flex-container alignitemscenter cg-group-toolbar';
 
         const heading = document.createElement('div');
-        heading.className = 'cg-toolbar-heading';
-        heading.append(label, manageButton);
-        const manageMenu = document.createElement('div');
-        manageMenu.className = 'cg-manage-menu';
-        manageMenu.hidden = true;
-        const pluginToggle = button(settings.pluginEnabled ? '分组功能：开' : '分组功能：关', 'cg-button', '关闭或恢复角色分组显示', togglePluginEnabled);
-        pluginToggle.id = 'cg-plugin-toggle';
-        manageMenu.append(
-            pluginToggle,
-            button('检查更新', 'cg-button', '检查 GitHub 是否有新版本', checkForUpdates)
+        heading.className = 'flex-container alignitemscenter cg-group-heading';
+        const title = document.createElement('b');
+        title.textContent = '分组管理';
+        heading.append(title);
+
+        const actions = document.createElement('div');
+        actions.className = 'flex-container alignitemscenter cg-toolbar-actions';
+        actions.append(
+            button('＋ 新建分组', 'menu_button cg-primary', '创建分组', createGroup),
+            button('全部展开', 'menu_button', '展开全部分组', () => collapseAll(false)),
+            button('全部折叠', 'menu_button', '折叠全部分组', () => collapseAll(true))
         );
-        const toolbarTop = document.createElement('div');
-        toolbarTop.className = 'cg-toolbar-top';
-        toolbarTop.append(heading, actions);
-        toolbar.append(toolbarTop, manageMenu);
-        list.parentElement?.insertBefore(toolbar, list);
+
+        const moveToggle = button(settings.moveMode ? '移动文件夹：开' : '移动文件夹：关',
+            'menu_button cg-move-toggle', '开启后显示每张角色卡的移动分组选项', toggleMoveMode);
+        moveToggle.id = 'cg-move-toggle';
+        actions.append(moveToggle);
+        toolbar.append(heading, actions);
+        menu.querySelector('.cg-native-content')?.append(toolbar);
         return toolbar;
     }
 
@@ -342,6 +418,7 @@
             );
 
             if (!settings.pluginEnabled) {
+                for (const card of cards) card.querySelector('.cg-move-select')?.remove();
                 list.replaceChildren(...cards, ...otherItems);
                 return;
             }
@@ -376,6 +453,11 @@
     function onCharacterPageLoaded() {
         const list = getList();
         if (!list) return;
+        if (!settings.pluginEnabled) {
+            restoreNativeMenu();
+            render();
+            return;
+        }
         createNativeMenu(list);
         createToolbar(list);
         render();
@@ -400,8 +482,12 @@
             console.warn('[Character Groups] Event API unavailable; the extension will only try the initial page.');
         }
 
-        requestAnimationFrame(onCharacterPageLoaded);
-        console.info('[Character Groups] 0.2.0 loaded. Character card data is not modified.');
+        createExtensionSettings();
+        requestAnimationFrame(() => {
+            createExtensionSettings();
+            onCharacterPageLoaded();
+        });
+        console.info('[Character Groups] 0.3.0 loaded. Character card data is not modified.');
     }
 
     if (document.readyState === 'loading') {
