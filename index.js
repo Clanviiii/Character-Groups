@@ -5,12 +5,13 @@
     const TOOLBAR_ID = 'cg-extension-toolbar';
     const LIST_ID = 'rm_print_characters_block';
     const UNGROUPED_ID = '__ungrouped__';
+    const NATIVE_MENU_ID = 'cg-native-menu';
 
     let context;
     let settings;
     let rendering = false;
 
-    const defaults = () => ({ groups: [], assignments: {} });
+    const defaults = () => ({ groups: [], assignments: {}, moveMode: false });
 
     function loadSettings() {
         const all = context.extensionSettings;
@@ -21,6 +22,7 @@
         const value = all[MODULE_KEY];
         if (!Array.isArray(value.groups)) value.groups = [];
         if (!value.assignments || typeof value.assignments !== 'object') value.assignments = {};
+        if (typeof value.moveMode !== 'boolean') value.moveMode = false;
         return value;
     }
 
@@ -63,6 +65,42 @@
         return element;
     }
 
+    function createNativeMenu(list) {
+        if (document.getElementById(NATIVE_MENU_ID)) return;
+        const panel = document.getElementById('rm_characters_block');
+        if (!panel) return;
+        const fixedTop = panel.querySelector('#charListFixedTop');
+        const pagination = panel.querySelector('#rm_print_characters_pagination');
+        if (!fixedTop && !pagination) return;
+
+        const menu = document.createElement('div');
+        menu.id = NATIVE_MENU_ID;
+        menu.className = 'cg-native-menu';
+
+        const content = document.createElement('div');
+        content.className = 'cg-native-content';
+        content.hidden = true;
+
+        const toggle = button('☰ 角色工具', 'cg-native-toggle', '展开或收起角色列表工具', () => {
+            content.hidden = !content.hidden;
+            toggle.setAttribute('aria-expanded', String(!content.hidden));
+        });
+        toggle.setAttribute('aria-expanded', 'false');
+
+        if (fixedTop) content.append(fixedTop);
+        if (pagination) content.append(pagination);
+        menu.append(toggle, content);
+        list.parentElement?.insertBefore(menu, list);
+    }
+
+    function toggleMoveMode() {
+        settings.moveMode = !settings.moveMode;
+        save();
+        const toggle = document.getElementById('cg-move-toggle');
+        if (toggle) toggle.textContent = settings.moveMode ? '移动模式：开' : '移动模式：关';
+        render();
+    }
+
     function createToolbar(list) {
         let toolbar = document.getElementById(TOOLBAR_ID);
         if (toolbar) return toolbar;
@@ -81,6 +119,11 @@
             button('全部展开', 'cg-button', '展开全部分组', () => collapseAll(false)),
             button('全部折叠', 'cg-button', '折叠全部分组', () => collapseAll(true))
         );
+
+        const moveToggle = button(settings.moveMode ? '移动模式：开' : '移动模式：关',
+            'cg-button cg-move-toggle', '开启后显示每张角色卡的移动分组选项', toggleMoveMode);
+        moveToggle.id = 'cg-move-toggle';
+        actions.append(moveToggle);
 
         toolbar.append(label, actions);
         list.parentElement?.insertBefore(toolbar, list);
@@ -207,7 +250,7 @@
         for (const card of cards) {
             card.querySelector('.cg-move-select')?.remove();
             const cardContainer = card.querySelector('.character_select_container');
-            if (cardContainer) cardContainer.append(makeMoveSelect(card));
+            if (settings.moveMode && cardContainer) cardContainer.append(makeMoveSelect(card));
             content.append(card);
         }
 
@@ -263,6 +306,7 @@
     function onCharacterPageLoaded() {
         const list = getList();
         if (!list) return;
+        createNativeMenu(list);
         createToolbar(list);
         render();
     }
@@ -287,7 +331,7 @@
         }
 
         requestAnimationFrame(onCharacterPageLoaded);
-        console.info('[Character Groups] 0.1.0 loaded. Character card data is not modified.');
+        console.info('[Character Groups] 0.2.0 loaded. Character card data is not modified.');
     }
 
     if (document.readyState === 'loading') {
