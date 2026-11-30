@@ -193,6 +193,7 @@
             </div>`;
         const header = drawer.querySelector('.inline-drawer-toggle');
         const body = drawer.querySelector('.inline-drawer-content');
+        body.hidden = true;
         header.addEventListener('click', () => {
             body.hidden = !body.hidden;
             drawer.querySelector('.inline-drawer-icon').classList.toggle('fa-circle-chevron-down', body.hidden);
@@ -451,6 +452,7 @@
     }
 
     function onCharacterPageLoaded() {
+        createExtensionSettings();
         const list = getList();
         if (!list) return;
         if (!settings.pluginEnabled) {
