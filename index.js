@@ -511,7 +511,14 @@
         }
     }
 
+    function setCharacterListHeaderState(isListView) {
+        // The native selected-character name belongs to the chat/editor header.
+        // Hide only that name while the character-management list is active.
+        document.getElementById('rm_PinAndTabs')?.classList.toggle('cg-character-list-view', isListView);
+    }
+
     function onCharacterPageLoaded() {
+        setCharacterListHeaderState(true);
         createExtensionSettings();
         const list = getList();
         if (!list) return;
@@ -537,9 +544,11 @@
         const eventSource = context.eventSource;
         const types = context.eventTypes || context.event_types || {};
         const eventName = types.CHARACTER_PAGE_LOADED || 'character_page_loaded';
+        const editorOpenedEvent = types.CHARACTER_EDITOR_OPENED || 'character_editor_opened';
 
         if (eventSource?.on) {
             eventSource.on(eventName, onCharacterPageLoaded);
+            eventSource.on(editorOpenedEvent, () => setCharacterListHeaderState(false));
         } else {
             console.warn('[Character Groups] Event API unavailable; the extension will only try the initial page.');
         }
@@ -549,7 +558,7 @@
             createExtensionSettings();
             onCharacterPageLoaded();
         });
-        console.info('[Character Groups] 0.3.13 loaded. Character card data is not modified.');
+        console.info('[Character Groups] 0.3.14 loaded. Character card data is not modified.');
     }
 
     if (document.readyState === 'loading') {
