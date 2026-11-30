@@ -101,6 +101,7 @@
         toggle.innerHTML = '<i class="fa-solid fa-layer-group"></i>';
 
         const content = document.createElement('div');
+        content.id = 'cg-native-menu-popup';
         content.className = 'inline-drawer-content cg-native-content';
         content.hidden = true;
 
@@ -134,8 +135,8 @@
             if (!content.hidden) placePopup();
         }, true);
 
-        if (fixedTop) content.append(fixedTop);
         if (pagination) content.append(pagination);
+        if (fixedTop) content.append(fixedTop);
         menu.append(toggle);
         anchor.append(menu);
         document.body.append(content);
@@ -152,6 +153,8 @@
         nativePositions = [];
         document.querySelector('#HotSwapWrapper')?.classList.remove('cg-hot-swaps-disabled');
         menu?.remove();
+        document.querySelector('#cg-native-menu-popup')?.remove();
+        document.querySelector('#cg-native-menu .cg-native-content')?.remove();
         document.getElementById(TOOLBAR_ID)?.remove();
     }
 
@@ -229,7 +232,7 @@
             const response = await fetch(REMOTE_MANIFEST, { cache: 'no-store' });
             if (!response.ok) throw new Error('GitHub HTTP ' + response.status);
             const remote = await response.json();
-            const current = '0.3.5';
+            const current = '0.3.6';
             const parse = value => String(value || '0').split('.').map(Number);
             const a = parse(remote.version), b = parse(current);
             let newer = false;
@@ -536,7 +539,7 @@
             createExtensionSettings();
             onCharacterPageLoaded();
         });
-        console.info('[Character Groups] 0.3.5 loaded. Character card data is not modified.');
+        console.info('[Character Groups] 0.3.6 loaded. Character card data is not modified.');
     }
 
     if (document.readyState === 'loading') {
