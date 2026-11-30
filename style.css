@@ -626,3 +626,85 @@
     border: 0;
     border-bottom: 1px solid var(--SmartThemeBorderColor);
 }
+
+
+/* 0.3.12: align the native character-list and group-menu icons in one compact row. */
+#CharListButtonAndHotSwaps .cg-native-trigger-row {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 2px;
+    min-width: 0;
+}
+#CharListButtonAndHotSwaps .cg-native-trigger-row > #rm_button_panel_pin_div,
+#CharListButtonAndHotSwaps .cg-native-trigger-row > #cg-native-menu,
+#CharListButtonAndHotSwaps .cg-native-trigger-row > #rm_button_characters {
+    flex: 0 0 auto;
+    margin: 0 !important;
+}
+#CharListButtonAndHotSwaps .cg-native-trigger-row > #cg-native-menu {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+#CharListButtonAndHotSwaps .cg-native-trigger-row > #cg-native-menu > .cg-native-menu-toggle {
+    width: 2.4em;
+    min-width: 2.4em;
+    height: 2.4em;
+    min-height: 2.4em;
+    padding: 0;
+    margin: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+}
+
+/* The expanded native controls are an in-flow section above the character cards.
+   They must never become a fixed/absolute overlay. */
+#rm_characters_block {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+#cg-native-menu-popup.cg-native-content {
+    display: block;
+    position: static !important;
+    inset: auto !important;
+    transform: none !important;
+    z-index: auto !important;
+    flex: 0 0 auto;
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    max-height: none;
+    height: auto;
+    overflow: visible;
+    box-sizing: border-box;
+    margin: 0 0 8px;
+    padding: 8px 6px 10px;
+    border: 1px solid var(--SmartThemeBorderColor);
+    border-radius: 8px;
+    background: var(--SmartThemeBlurTintColor);
+    box-shadow: none;
+}
+#cg-native-menu-popup.cg-native-content[hidden] {
+    display: none !important;
+}
+#rm_print_characters_block {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+}
+@media (max-width: 600px) {
+    #CharListButtonAndHotSwaps .cg-native-trigger-row {
+        gap: 0;
+    }
+    #cg-native-menu-popup.cg-native-content {
+        max-height: none;
+        overflow: visible;
+        padding: 7px 4px 9px;
+    }
+}
