@@ -1,4 +1,22 @@
 /* Character Groups — SillyTavern 1.13.5 */
+.cg-native-menu { margin: 3px 0 7px; }
+.cg-native-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid var(--SmartThemeBorderColor, rgba(128,128,128,.25));
+    border-radius: 7px;
+    padding: 5px 10px;
+    background: var(--SmartThemeBlurTintColor, rgba(128,128,128,.08));
+    color: var(--SmartThemeBodyColor, inherit);
+    cursor: pointer;
+    font: inherit;
+    font-size: .88em;
+}
+.cg-native-content { margin-top: 6px; padding: 7px; border: 1px solid var(--SmartThemeBorderColor, rgba(128,128,128,.2)); border-radius: 8px; }
+.cg-native-content[hidden] { display: none !important; }
+.cg-native-content #charListFixedTop { position: static; }
+.cg-native-content #rm_print_characters_pagination { margin-top: 5px; }
 #cg-extension-toolbar {
     display: flex;
     align-items: center;
@@ -22,6 +40,7 @@
     font: inherit;
 }
 .cg-primary { font-weight: 700; }
+.cg-move-toggle { min-width: 104px; }
 .cg-danger { color: var(--SmartThemeQuoteColor, #c66); }
 .cg-group {
     display: flex;
