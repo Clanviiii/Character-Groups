@@ -450,3 +450,89 @@
         min-width: 25px;
     }
 }
+
+
+/* 0.3.6: popup is portaled to body to avoid clipping by the right drawer. */
+#CharListButtonAndHotSwaps #cg-native-menu {
+    display: inline-flex;
+    flex: 0 0 42px;
+    width: 42px;
+    height: 42px;
+    min-width: 42px;
+    margin: 0 5px 0 auto;
+    padding: 0;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    z-index: 100;
+}
+#CharListButtonAndHotSwaps #cg-native-menu > .cg-native-menu-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    min-width: 42px;
+    height: 42px;
+    min-height: 42px;
+    padding: 0;
+    margin: 0;
+    border-radius: 7px;
+    font-size: 18px;
+    color: var(--SmartThemeBodyColor);
+    background: transparent;
+}
+#cg-native-menu-popup.cg-native-content {
+    position: fixed !important;
+    z-index: 100000 !important;
+    width: min(440px, calc(100vw - 16px));
+    max-width: calc(100vw - 16px);
+    max-height: min(72vh, 620px);
+    overflow-x: hidden;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    padding: 10px;
+    border: 1px solid var(--SmartThemeBorderColor);
+    border-radius: 9px;
+    background: var(--SmartThemeBlurTintColor);
+    box-shadow: 0 6px 22px rgba(0,0,0,.28);
+}
+#cg-native-menu-popup[hidden] {
+    display: none !important;
+}
+#cg-native-menu-popup #charListFixedTop {
+    position: static !important;
+    display: block;
+    width: 100%;
+}
+#cg-native-menu-popup #rm_print_characters_pagination {
+    display: flex;
+    margin: 0 0 9px;
+    padding: 0 0 8px;
+    border: 0;
+    border-bottom: 1px solid var(--SmartThemeBorderColor);
+}
+#cg-native-menu-popup #cg-extension-toolbar {
+    overflow: visible;
+}
+.cg-group-header .cg-mini-button {
+    pointer-events: auto !important;
+    cursor: pointer;
+    position: relative;
+    z-index: 2;
+}
+.cg-group-header .cg-mini-button i {
+    font-size: 13px;
+}
+@media (max-width: 600px) {
+    #CharListButtonAndHotSwaps #cg-native-menu,
+    #CharListButtonAndHotSwaps #cg-native-menu > .cg-native-menu-toggle {
+        width: 42px;
+        min-width: 42px;
+        height: 42px;
+        min-height: 42px;
+    }
+    #cg-native-menu-popup.cg-native-content {
+        max-height: 70dvh;
+    }
+}
