@@ -1,96 +1,174 @@
-/* Character Groups — SillyTavern 1.13.5 */
-.cg-native-menu { margin: 3px 0 7px; }
-.cg-native-toggle {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    border: 1px solid var(--SmartThemeBorderColor, rgba(128,128,128,.25));
-    border-radius: 7px;
-    padding: 5px 10px;
-    background: var(--SmartThemeBlurTintColor, rgba(128,128,128,.08));
-    color: var(--SmartThemeBodyColor, inherit);
-    cursor: pointer;
-    font: inherit;
-    font-size: .88em;
+/* [qianyiii]角色分组 — 优先复用 SillyTavern 原生组件与主题变量 */
+
+/* 顶部折叠操作栏 */
+#cg-native-menu {
+    margin: 4px 0 8px;
+    width: 100%;
 }
-.cg-native-content { margin-top: 6px; padding: 7px; border: 1px solid var(--SmartThemeBorderColor, rgba(128,128,128,.2)); border-radius: 8px; }
-.cg-native-content[hidden] { display: none !important; }
-.cg-native-content #charListFixedTop { position: static; }
-.cg-native-content #rm_print_characters_pagination { margin-top: 5px; }
-#cg-extension-toolbar {
+#cg-native-menu > .inline-drawer-toggle {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 8px;
-    padding: 9px 10px;
-    margin: 4px 0 8px;
-    border: 1px solid var(--SmartThemeBorderColor, rgba(128,128,128,.25));
-    border-radius: 10px;
-    background: var(--SmartThemeBlurTintColor, rgba(128,128,128,.07));
-}
-.cg-toolbar-actions { display: flex; flex-wrap: wrap; gap: 5px; }
-.cg-button, .cg-mini-button, .cg-toggle {
-    border: 1px solid var(--SmartThemeBorderColor, rgba(128,128,128,.35));
-    border-radius: 7px;
-    background: var(--SmartThemeBlurTintColor, rgba(128,128,128,.12));
-    color: var(--SmartThemeBodyColor, inherit);
-    padding: 5px 9px;
+    gap: 10px;
+    min-height: 38px;
+    padding: 7px 10px;
+    border-radius: 8px;
     cursor: pointer;
-    font: inherit;
 }
-.cg-primary { font-weight: 700; }
-.cg-move-toggle { min-width: 104px; }
-.cg-danger { color: var(--SmartThemeQuoteColor, #c66); }
+#cg-native-menu > .inline-drawer-toggle > span {
+    gap: 9px;
+}
+#cg-native-menu > .inline-drawer-toggle > span > i {
+    opacity: .75;
+}
+#cg-native-menu .cg-native-content {
+    padding: 8px 4px 4px;
+}
+#cg-native-menu .cg-native-content[hidden] {
+    display: none !important;
+}
+#cg-native-menu #charListFixedTop {
+    position: static;
+    margin: 0;
+}
+#cg-native-menu #rm_print_characters_pagination {
+    margin: 6px 0;
+}
+
+/* 分组工具区：沿用酒馆 menu_button / flex-container */
+#cg-extension-toolbar {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    width: 100%;
+    margin: 8px 0 2px;
+    padding: 8px 4px 2px;
+    border-top: 1px solid var(--SmartThemeBorderColor);
+}
+.cg-group-heading {
+    align-items: center;
+    gap: 6px;
+    padding: 0 4px;
+}
+.cg-toolbar-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px;
+}
+#cg-extension-toolbar .menu_button {
+    margin: 0;
+    min-height: 30px;
+}
+#cg-extension-toolbar .cg-primary {
+    font-weight: 700;
+}
+#cg-extension-toolbar .cg-move-toggle {
+    margin-left: auto;
+}
+
+/* 分组列表 */
 .cg-group {
     display: flex;
     flex-direction: column;
     width: 100%;
     min-width: 0;
-    margin: 3px 0 10px;
-    border: 1px solid var(--SmartThemeBorderColor, rgba(128,128,128,.24));
-    border-radius: 10px;
+    margin: 3px 0 8px;
+    border: 1px solid var(--SmartThemeBorderColor);
+    border-radius: 8px;
     overflow: hidden;
-    background: var(--SmartThemeBlurTintColor, rgba(128,128,128,.035));
+    background: var(--SmartThemeBlurTintColor);
 }
 .cg-group-header {
     display: flex;
     align-items: center;
-    gap: 8px;
-    min-height: 38px;
+    gap: 7px;
+    min-height: 36px;
     padding: 5px 8px;
-    background: var(--SmartThemeBlurTintColor, rgba(128,128,128,.10));
+    background: var(--SmartThemeBlurTintColor);
     user-select: none;
 }
-.cg-toggle { min-width: 28px; padding: 3px 6px; border: 0; background: transparent; }
-.cg-group-name { font-weight: 700; overflow-wrap: anywhere; }
-.cg-group-count { opacity: .6; font-size: .82em; }
-.cg-spacer { flex: 1; }
-.cg-mini-button { padding: 3px 7px; font-size: .78em; }
-.cg-group-content { display: flex; flex-direction: column; gap: 2px; padding: 4px; }
-.cg-group-content[hidden] { display: none !important; }
+.cg-toggle {
+    min-width: 24px;
+    padding: 2px 4px;
+    border: 0;
+    background: transparent;
+    color: var(--SmartThemeBodyColor);
+    cursor: pointer;
+}
+.cg-group-name {
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+.cg-group-count {
+    opacity: .65;
+    font-size: .82em;
+}
+.cg-spacer {
+    flex: 1;
+}
+.cg-mini-button {
+    padding: 3px 7px;
+    border: 0;
+    background: transparent;
+    color: var(--SmartThemeBodyColor);
+    cursor: pointer;
+    font: inherit;
+    font-size: .8em;
+}
+.cg-danger {
+    color: var(--SmartThemeQuoteColor, #c66);
+}
+.cg-group-content {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 4px;
+}
+.cg-group-content[hidden] {
+    display: none !important;
+}
 .cg-move-select {
     display: block;
     width: min(100%, 210px);
     max-width: 100%;
     margin: 4px 0 2px;
     padding: 3px 6px;
-    border: 1px solid var(--SmartThemeBorderColor, rgba(128,128,128,.3));
+    border: 1px solid var(--SmartThemeBorderColor);
     border-radius: 6px;
-    background: var(--SmartThemeBlurTintColor, rgba(128,128,128,.12));
-    color: var(--SmartThemeBodyColor, inherit);
-    font-size: .78em;
-}
-@media (max-width: 600px) {
-    #cg-extension-toolbar { align-items: flex-start; }
-    .cg-toolbar-actions { width: 100%; }
-    .cg-button { flex: 1 1 auto; }
-    .cg-group-header { gap: 5px; }
-    .cg-mini-button { padding: 3px 5px; }
+    background: var(--SmartThemeBlurTintColor);
+    color: var(--SmartThemeBodyColor);
+    font: inherit;
+    font-size: .8em;
 }
 
-.cg-toolbar-top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;width:100%}
-.cg-toolbar-heading{display:flex;align-items:center;gap:8px}
-.cg-manage-button{padding:4px 8px;font-size:.82em}
-.cg-manage-menu{display:flex;align-items:center;flex-wrap:wrap;gap:6px;width:100%;padding-top:7px;border-top:1px solid var(--SmartThemeBorderColor,rgba(128,128,128,.2))}
-.cg-manage-menu[hidden]{display:none!important}
+/* 扩展页管理抽屉：使用酒馆 inline-drawer、menu_button 等原生类 */
+#cg-extension-settings {
+    margin: 5px 0;
+}
+#cg-extension-settings .inline-drawer-content {
+    padding: 8px 0;
+}
+#cg-extension-settings .flex-container {
+    gap: 10px;
+    margin: 4px 0;
+}
+#cg-extension-settings .notes {
+    opacity: .7;
+}
+
+@media (max-width: 600px) {
+    .cg-toolbar-actions {
+        gap: 4px;
+    }
+    #cg-extension-toolbar .menu_button {
+        flex: 1 1 auto;
+        padding-inline: 7px;
+    }
+    #cg-extension-toolbar .cg-move-toggle {
+        margin-left: 0;
+    }
+    .cg-group-header {
+        gap: 5px;
+    }
+}
