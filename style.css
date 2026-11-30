@@ -88,3 +88,9 @@
     .cg-group-header { gap: 5px; }
     .cg-mini-button { padding: 3px 5px; }
 }
+
+.cg-toolbar-top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;width:100%}
+.cg-toolbar-heading{display:flex;align-items:center;gap:8px}
+.cg-manage-button{padding:4px 8px;font-size:.82em}
+.cg-manage-menu{display:flex;align-items:center;flex-wrap:wrap;gap:6px;width:100%;padding-top:7px;border-top:1px solid var(--SmartThemeBorderColor,rgba(128,128,128,.2))}
+.cg-manage-menu[hidden]{display:none!important}
