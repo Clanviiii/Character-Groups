@@ -6,6 +6,8 @@
     const LIST_ID = 'rm_print_characters_block';
     const UNGROUPED_ID = '__ungrouped__';
     const NATIVE_MENU_ID = 'cg-native-menu';
+    const EXTENSION_FOLDER = 'Character-Groups';
+    const REMOTE_MANIFEST = 'https://raw.githubusercontent.com/Clanviiii/Character-Groups/main/manifest.json';
 
     let context;
     let settings;
@@ -101,6 +103,54 @@
         render();
     }
 
+
+    async function togglePluginEnabled() {
+        try {
+            const manager = await import('/scripts/extensions.js');
+            const name = manager.extensionNames.find(item => item.endsWith(EXTENSION_FOLDER)) || 'third-party/' + EXTENSION_FOLDER;
+            const disabled = context.extensionSettings?.disabledExtensions || [];
+            if (disabled.includes(name)) await manager.enableExtension(name, true);
+            else await manager.disableExtension(name, true);
+        } catch (error) {
+            console.error('[Character Groups] Toggle failed:', error);
+            window.alert('无法调用酒馆扩展管理接口，请检查酒馆版本。');
+        }
+    }
+
+    async function checkForUpdates() {
+        try {
+            const response = await fetch(REMOTE_MANIFEST, { cache: 'no-store' });
+            if (!response.ok) throw new Error('GitHub HTTP ' + response.status);
+            const remote = await response.json();
+            const current = '0.2.0';
+            const parse = value => String(value || '0').split('.').map(Number);
+            const a = parse(remote.version), b = parse(current);
+            let newer = false;
+            for (let i = 0; i < Math.max(a.length, b.length); i++) {
+                if ((a[i] || 0) > (b[i] || 0)) { newer = true; break; }
+                if ((a[i] || 0) < (b[i] || 0)) break;
+            }
+            if (!newer) {
+                window.alert('当前已是最新版本（' + current + '）。');
+                return;
+            }
+            if (!window.confirm('发现新版本 ' + remote.version + '，当前版本 ' + current + '。现在更新吗？')) return;
+            const scriptModule = await import('/scripts/script.js');
+            const updateResponse = await fetch('/api/extensions/update', {
+                method: 'POST',
+                headers: scriptModule.getRequestHeaders(),
+                body: JSON.stringify({ extensionName: EXTENSION_FOLDER, global: false })
+            });
+            if (!updateResponse.ok) throw new Error(await updateResponse.text() || updateResponse.statusText);
+            const result = await updateResponse.json();
+            window.alert(result.isUpToDate ? '扩展已经是最新版本。' : '更新完成，页面即将刷新。');
+            if (!result.isUpToDate) window.location.reload();
+        } catch (error) {
+            console.error('[Character Groups] Update check failed:', error);
+            window.alert('检查更新失败：' + error.message);
+        }
+    }
+
     function createToolbar(list) {
         let toolbar = document.getElementById(TOOLBAR_ID);
         if (toolbar) return toolbar;
@@ -111,6 +161,10 @@
 
         const label = document.createElement('strong');
         label.textContent = '角色分组';
+        const manageButton = button('⚙ 管理', 'cg-button cg-manage-button', '插件开关与更新', () => {
+            const menu = toolbar.querySelector('.cg-manage-menu');
+            if (menu) menu.hidden = !menu.hidden;
+        });
 
         const actions = document.createElement('div');
         actions.className = 'cg-toolbar-actions';
@@ -125,7 +179,20 @@
         moveToggle.id = 'cg-move-toggle';
         actions.append(moveToggle);
 
-        toolbar.append(label, actions);
+        const heading = document.createElement('div');
+        heading.className = 'cg-toolbar-heading';
+        heading.append(label, manageButton);
+        const manageMenu = document.createElement('div');
+        manageMenu.className = 'cg-manage-menu';
+        manageMenu.hidden = true;
+        manageMenu.append(
+            button('启用 / 停用插件', 'cg-button', '切换插件状态，页面将刷新', togglePluginEnabled),
+            button('检查更新', 'cg-button', '检查 GitHub 是否有新版本', checkForUpdates)
+        );
+        const toolbarTop = document.createElement('div');
+        toolbarTop.className = 'cg-toolbar-top';
+        toolbarTop.append(heading, actions);
+        toolbar.append(toolbarTop, manageMenu);
         list.parentElement?.insertBefore(toolbar, list);
         return toolbar;
     }
