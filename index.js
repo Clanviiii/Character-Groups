@@ -121,12 +121,14 @@
             }
         });
 
-        // Insert the wrapper while the reference node is still a child of panel.
-        // Moving fixedTop/pagination first would make insertBefore throw NotFoundError.
-        panel.insertBefore(menu, fixedTop || pagination || list);
+        // Keep the native operation bar in the collapsible header, but place
+        // pagination and bulk actions after the character cards.
+        panel.insertBefore(menu, fixedTop || list);
         if (fixedTop) content.append(fixedTop);
-        if (pagination) content.append(pagination);
         menu.append(toggle, content);
+        if (pagination && list?.parentNode === panel) {
+            panel.insertBefore(pagination, list.nextSibling);
+        }
         return menu;
     }
 
@@ -146,7 +148,11 @@
         settings.moveMode = !settings.moveMode;
         save();
         const toggle = document.getElementById('cg-move-toggle');
-        if (toggle) toggle.textContent = settings.moveMode ? '移动文件夹：开' : '移动文件夹：关';
+        if (toggle) {
+            toggle.classList.toggle('cg-active', settings.moveMode);
+            toggle.title = settings.moveMode ? '关闭角色移动模式' : '开启角色移动模式';
+            toggle.setAttribute('aria-label', toggle.title);
+        }
         render();
     }
 
@@ -212,7 +218,7 @@
             const response = await fetch(REMOTE_MANIFEST, { cache: 'no-store' });
             if (!response.ok) throw new Error('GitHub HTTP ' + response.status);
             const remote = await response.json();
-            const current = '0.3.2';
+            const current = '0.3.3';
             const parse = value => String(value || '0').split('.').map(Number);
             const a = parse(remote.version), b = parse(current);
             let newer = false;
@@ -251,26 +257,35 @@
         toolbar.id = TOOLBAR_ID;
         toolbar.className = 'flex-container alignitemscenter cg-group-toolbar';
 
-        const heading = document.createElement('div');
-        heading.className = 'flex-container alignitemscenter cg-group-heading';
-        const title = document.createElement('b');
-        title.textContent = '分组管理';
-        heading.append(title);
+        const bar = document.getElementById('rm_button_bar');
+        if (!bar) return null;
 
-        const actions = document.createElement('div');
-        actions.className = 'flex-container alignitemscenter cg-toolbar-actions';
-        actions.append(
-            button('＋ 新建分组', 'menu_button cg-primary', '创建分组', createGroup),
-            button('全部展开', 'menu_button', '展开全部分组', () => collapseAll(false)),
-            button('全部折叠', 'menu_button', '折叠全部分组', () => collapseAll(true))
+        const sort = bar.querySelector('#character_sort_order');
+        const search = bar.querySelector('#rm_button_search');
+        const makeIcon = (icon, title, action, id = '') => {
+            const control = button('', 'menu_button cg-icon-button', title, action);
+            const glyph = document.createElement('i');
+            glyph.className = icon;
+            control.append(glyph);
+            control.setAttribute('aria-label', title);
+            control.setAttribute('role', 'button');
+            if (id) control.id = id;
+            return control;
+        };
+
+        toolbar.classList.add('cg-icon-toolbar');
+        toolbar.setAttribute('aria-label', '分组管理');
+        toolbar.append(
+            makeIcon('fa-solid fa-folder-plus', '新建分组', createGroup),
+            makeIcon('fa-solid fa-angles-down', '展开全部分组', () => collapseAll(false)),
+            makeIcon('fa-solid fa-angles-up', '折叠全部分组', () => collapseAll(true)),
+            makeIcon(settings.moveMode ? 'fa-solid fa-folder-open' : 'fa-regular fa-folder',
+                settings.moveMode ? '关闭角色移动模式' : '开启角色移动模式', toggleMoveMode, 'cg-move-toggle')
         );
-
-        const moveToggle = button(settings.moveMode ? '移动文件夹：开' : '移动文件夹：关',
-            'menu_button cg-move-toggle', '开启后显示每张角色卡的移动分组选项', toggleMoveMode);
-        moveToggle.id = 'cg-move-toggle';
-        actions.append(moveToggle);
-        toolbar.append(heading, actions);
-        menu.querySelector('.cg-native-content')?.append(toolbar);
+        const moveToggle = toolbar.querySelector('#cg-move-toggle');
+        moveToggle.classList.toggle('cg-active', settings.moveMode);
+        if (sort) bar.insertBefore(toolbar, search || sort.nextSibling);
+        else bar.append(toolbar);
         return toolbar;
     }
 
@@ -491,7 +506,7 @@
             createExtensionSettings();
             onCharacterPageLoaded();
         });
-        console.info('[Character Groups] 0.3.2 loaded. Character card data is not modified.');
+        console.info('[Character Groups] 0.3.3 loaded. Character card data is not modified.');
     }
 
     if (document.readyState === 'loading') {
