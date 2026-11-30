@@ -224,7 +224,7 @@
             const response = await fetch(REMOTE_MANIFEST, { cache: 'no-store' });
             if (!response.ok) throw new Error('GitHub HTTP ' + response.status);
             const remote = await response.json();
-            const current = '0.3.10';
+            const current = '0.3.11';
             const parse = value => String(value || '0').split('.').map(Number);
             const a = parse(remote.version), b = parse(current);
             let newer = false;
@@ -237,13 +237,29 @@
                 return;
             }
             if (!window.confirm('发现新版本 ' + remote.version + '，当前版本 ' + current + '。现在更新吗？')) return;
+            // Detect whether the extension was installed for this user or for all users.
+            const discoverResponse = await fetch('/api/extensions/discover', { cache: 'no-store' });
+            if (!discoverResponse.ok) throw new Error('无法读取酒馆扩展安装列表（HTTP ' + discoverResponse.status + '）。');
+            const installedExtensions = await discoverResponse.json();
+            const extensionEntry = installedExtensions.find(item =>
+                item.name === 'third-party/' + EXTENSION_FOLDER &&
+                (item.type === 'local' || item.type === 'global')
+            );
+            if (!extensionEntry) {
+                throw new Error('酒馆扩展列表中没有找到 ' + EXTENSION_FOLDER + '。请确认扩展仍已安装，或通过扩展管理器重新安装。');
+            }
+
+            const isGlobal = extensionEntry.type === 'global';
             const scriptModule = await import('/script.js');
             const updateResponse = await fetch('/api/extensions/update', {
                 method: 'POST',
-                headers: scriptModule.getRequestHeaders(),
-                body: JSON.stringify({ extensionName: EXTENSION_FOLDER, global: false })
+                headers: { ...scriptModule.getRequestHeaders(), 'Content-Type': 'application/json' },
+                body: JSON.stringify({ extensionName: EXTENSION_FOLDER, global: isGlobal })
             });
-            if (!updateResponse.ok) throw new Error(await updateResponse.text() || updateResponse.statusText);
+            if (!updateResponse.ok) {
+                const detail = await updateResponse.text();
+                throw new Error('酒馆更新接口返回 HTTP ' + updateResponse.status + '：' + (detail || updateResponse.statusText));
+            }
             const result = await updateResponse.json();
             window.alert(result.isUpToDate ? '扩展已经是最新版本。' : '更新完成，页面即将刷新。');
             if (!result.isUpToDate) window.location.reload();
@@ -531,7 +547,7 @@
             createExtensionSettings();
             onCharacterPageLoaded();
         });
-        console.info('[Character Groups] 0.3.10 loaded. Character card data is not modified.');
+        console.info('[Character Groups] 0.3.11 loaded. Character card data is not modified.');
     }
 
     if (document.readyState === 'loading') {
